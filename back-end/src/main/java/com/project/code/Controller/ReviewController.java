@@ -4,6 +4,8 @@ import com.project.code.Model.Customer;
 import com.project.code.Model.Review;
 import com.project.code.Repo.CustomerRepository;
 import com.project.code.Repo.ReviewRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -20,6 +22,8 @@ import java.util.Optional;
 @RestController
 @RequestMapping("/reviews")
 public class ReviewController {
+
+    Logger logger = LoggerFactory.getLogger(ReviewController.class);
 // 1. Set Up the Controller Class:
 //    - Annotate the class with `@RestController` to designate it as a REST controller for handling HTTP requests.
 //    - Map the class to the `/reviews` URL using `@RequestMapping("/reviews")`.
@@ -51,7 +55,13 @@ public class ReviewController {
             result.put("comment", review.getComment());
             result.put("rating", review.getRating());
             Optional<Customer> customerOptional = customerRepository.findById(review.getCustomerId());
-            customerOptional.ifPresent(customer -> result.put("customerName", customer.getName()));
+            if (customerOptional.isPresent()) {
+                result.put("customerName", customerOptional.get().getName());
+            }
+            else {
+                logger.warn("Can not find a customer through the review: " + review);
+                result.put("customerName", "Unknown");
+            }
             resultList.add(result);
         });
         return Collections.singletonMap("reviews", resultList);

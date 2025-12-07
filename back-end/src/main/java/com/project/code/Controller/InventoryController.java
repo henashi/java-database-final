@@ -26,15 +26,7 @@ import java.util.Optional;
 @RestController
 @RequestMapping("/inventory")
 public class InventoryController {
-// 1. Set Up the Controller Class:
-//    - Annotate the class with `@RestController` to indicate that this is a REST controller, which handles HTTP requests and responses.
-//    - Use `@RequestMapping("/inventory")` to set the base URL path for all methods in this controller. All endpoints related to inventory will be prefixed with `/inventory`.
 
-// 2. Autowired Dependencies:
-//    - Autowire necessary repositories and services:
-//      - `ProductRepository` will be used to interact with product data (i.e., finding, updating products).
-//      - `InventoryRepository` will handle CRUD operations related to the inventory.
-//      - `ServiceClass` will help with the validation logic (e.g., validating product IDs and inventory data).
     @Autowired
     private ProductRepository productRepository;
 
@@ -93,7 +85,7 @@ public class InventoryController {
 //    - If either the category or name is `"null"`, adjust the filtering logic accordingly.
 //    - Return the filtered products in the response with the key `"product"`.
     @GetMapping("/filter/{category}/{name}/{storeId}")
-    public Map<String, Object> getProductName(@PathVariable(required = false) String category, @PathVariable(required = false) String name, @PathVariable(required = false) Long storeId) {
+    public Map<String, Object> filterProducts(@PathVariable(required = false) String category, @PathVariable(required = false) String name, @PathVariable(required = false) Long storeId) {
         if (StringUtil.isNullOrEmpty(category) && StringUtil.isNullOrEmpty(name)) {
             return Collections.singletonMap("message", "Category and name can not be null together");
         }
@@ -134,6 +126,7 @@ public class InventoryController {
         if (productId == null) {
             return Collections.singletonMap("message", "Product id can not be null");
         }
+        // Validate if the product id is available
         if (serviceClass.validateProductId(productId)) {
             return Collections.singletonMap("message", "Product id invalid");
         }

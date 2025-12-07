@@ -24,66 +24,64 @@ import java.util.Map;
 @RequestMapping("/store")
 public class StoreController {
 
-// 1. Set Up the Controller Class:
-//    - Annotate the class with `@RestController` to designate it as a REST controller for handling HTTP requests.
-//    - Map the class to the `/store` URL using `@RequestMapping("/store")`.
-
-
- // 2. Autowired Dependencies:
-//    - Inject the following dependencies via `@Autowired`:
-//        - `StoreRepository` for managing store data.
-//        - `OrderService` for handling order-related functionality.
     @Autowired
     private StoreRepository storeRepository;
 
     @Autowired
     private OrderService orderService;
     Logger logger = LoggerFactory.getLogger(StoreController.class);
- // 3. Define the `addStore` Method:
-//    - Annotate with `@PostMapping` to create an endpoint for adding a new store.
-//    - Accept `Store` object in the request body.
-//    - Return a success message in a `Map<String, String>` with the key `message` containing store creation confirmation.
+
+    /**
+    * @param store The new store content
+    * @return Return a success message in a `Map<String, String>` with the key `message` containing store creation confirmation.
+    */
     @PostMapping("/addStore")
     public Map<String, Object> addStore(@RequestBody Store store) {
        try{
            storeRepository.save(store);
+           // If everything goes well, return a success message
+           return Collections.singletonMap("message", "success");
        }
        catch (Exception e) {
+           // If an exception occurs, print the stack trace and return a message to front end
            logger.error("Fail to save store" + e.getMessage());
            e.printStackTrace();
            return Collections.singletonMap("message", "Fail to save store");
        }
-       return Collections.singletonMap("message", "success");
     }
- // 4. Define the `validateStore` Method:
-//    - Annotate with `@GetMapping("validate/{storeId}")`
-//      to check if a store exists by its `storeId`.
-//    - Return a **boolean** indicating if the store exists.
- @GetMapping("/exists/{storeId}")
- public ResponseEntity<Boolean> checkStoreExists(@PathVariable Long storeId) {
-     boolean exists = storeRepository.findById(storeId).isPresent();
-     if (exists) {
-         return ResponseEntity.ok(true);
-     } else {
-         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(false);
+
+    /**
+     * Check if a store exists by its `storeId`
+     * @param storeId the id of store
+     * @return if a store exists by its `storeId`
+     */
+     @GetMapping("/exists/{storeId}")
+     public ResponseEntity<Boolean> checkStoreExists(@PathVariable Long storeId) {
+         boolean exists = storeRepository.findById(storeId).isPresent();
+         if (exists) {
+             return ResponseEntity.ok(true);
+         } else {
+             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(false);
+         }
      }
- }
- // 5. Define the `placeOrder` Method:
-//    - Annotate with `@PostMapping("/placeOrder")` to handle order placement.
-//    - Accept `PlaceOrderRequestDTO` in the request body.
-//    - Return a success message with key `message` if the order is successfully placed.
-//    - Return an error message with key `Error` if there is an issue processing the order.
+
+    /**
+     * Place orders in the DTO object
+     * @param placeOrderRequest Customer and order product info
+     * @return Order place result
+     */
     @PostMapping("/placeOrder")
     public ResponseEntity<Map<String, Object>> placeOrder(@RequestBody PlaceOrderRequestDTO placeOrderRequest) {
         try {
             orderService.saveOrder(placeOrderRequest);
+            // If everything goes well, return a success message
             return ResponseEntity.ok(Collections.singletonMap("message", "Order placed successfully"));
         }
         catch (StoreNotExistException e) {
+            // If an exception occurs, print the stack trace and return a message to front end
             e.printStackTrace();
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Collections.singletonMap("Error", e.getMessage()));
         }
     }
-
    
 }
