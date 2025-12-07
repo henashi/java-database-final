@@ -4,6 +4,8 @@ package com.project.code.Repo;
 import com.project.code.Model.Inventory;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -24,7 +26,8 @@ public interface InventoryRepository extends JpaRepository<Inventory, Long> {
 //      - Parameters: Long productId, Long storeId
       
 // Example: public Inventory findByProductIdandStoreId(Long productId, Long storeId);
-    Inventory findByProductIdandStoreId(Long productId, Long storeId);
+    @Query("SELECT i FROM Inventory i WHERE i.product_id = :productId AND i.store_id = :storeId")
+    Inventory findByProductIdandStoreId(@Param("productId") Long productId,@Param("storeId") Long storeId);
 //    - **findByStore_Id**:
 //      - This method will allow you to find a list of inventory records for a specific store.
 //      - Return type: List<Inventory>

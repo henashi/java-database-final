@@ -23,6 +23,6 @@ public interface ReviewRepository extends MongoRepository<Review, String> {
 //      - Parameters: Long storeId, Long productId
 
 // Example: public List<Review> findByStoreIdAndProductId(Long storeId, Long productId);
-    @Query("SELECT r FROM review r where r.store_id = :storeId and r.product_id = :productId")
+    @Query("SELECT r FROM Review r where r.store_id = :storeId and r.product_id = :productId")
     List<Review> findByStoreIdAndProductId(@Param("storeId") Long storeId,@Param("productId")  Long productId);
 }

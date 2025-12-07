@@ -57,8 +57,11 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
 //      - Return type: List<Product>
 //      - Parameters: Long storeId, String pname
 //      - Use @Query annotation to write a custom query.
-    @Query("SELECT i.product FROM Inventory i WHERE i.store.id = :storeId AND i.product.category = :category")
+    @Query("SELECT i.product FROM Inventory i WHERE i.store.id = :storeId AND i.product.name = :pname")
     List<Product> findByNameLike(@Param("storeId") Long storeId,@Param("pname") String pname);
+
+    @Query("SELECT i.product FROM Inventory i WHERE i.name = :pname AND i.product.category = :category")
+    List<Product> findByStoreIdAndCategory(@Param("category") String category,@Param("pname") String pname);
 //    findProductBySubName: Find products by a name pattern (ignoring case).
 //
 //    Return type: List<Product>
